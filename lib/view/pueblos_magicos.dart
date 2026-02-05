@@ -8,32 +8,18 @@ class PueblosMagicos extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pueblos Mágicos'),
+        title: const Text('Asociados'),
         backgroundColor: MiTema.verde,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           _tarjetaPueblo(
-            'San Cristóbal de las Casas',
-            'Chiapas',
-            'Ciudad colonial en las montañas',
+            'casa de perros',
+            'ocosingo,Chiapas',
+            'barrio gudalupe',
           ),
-          _tarjetaPueblo(
-            'Valladolid',
-            'Yucatán',
-            'Pueblo colonial cerca de Chichen Itzá',
-          ),
-          _tarjetaPueblo(
-            'Tepoztlán',
-            'Morelos',
-            'Pueblo al pie del cerro del Tepozteco',
-          ),
-          _tarjetaPueblo(
-            'Pátzcuaro',
-            'Michoacán',
-            'Famoso por el Día de Muertos',
-          ),
+
         ],
       ),
     );

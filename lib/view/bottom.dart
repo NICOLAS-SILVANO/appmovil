@@ -20,7 +20,7 @@ class BottomNavigation extends StatelessWidget {
       onTap: onIndexChanged,
       type: BottomNavigationBarType.fixed,
       selectedItemColor: Colors.black,
-      unselectedItemColor: Colors.grey,
+      unselectedItemColor: Colors.amber,
       selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
 
       items: const [
@@ -30,15 +30,15 @@ class BottomNavigation extends StatelessWidget {
           label: 'Inicio',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.business_outlined),
-          activeIcon: Icon(Icons.business),
-          label: 'Centros',
+          icon: Icon(Icons.pets_outlined),
+          activeIcon: Icon(Icons.pets_outlined),
+          label: 'Catalogos',
         ),
-        BottomNavigationBarItem(
+/*         BottomNavigationBarItem(
           icon: Icon(Icons.favorite_outline),
           activeIcon: Icon(Icons.favorite),
-          label: 'Favoritos',
-        ),
+          label: 'H. Felices',
+        ), */
         BottomNavigationBarItem(
           icon: Icon(Icons.menu_outlined),
           activeIcon: Icon(Icons.menu),

@@ -1,21 +1,19 @@
-// main.dart
-
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:tahoe/model/Reporte.dart';
+import 'package:tahoe/view/lib/ReporteView.dart';
 import 'package:tahoe/view/login_view.dart';
 import 'package:tahoe/view/inicio_view.dart';
 import 'package:tahoe/view/MenuPrincipal.dart';
-import 'package:flutter/material.dart';
-import 'package:tahoe/view/AsesorView.dart';
-import 'package:tahoe/theme/tema.dart'; // Asumiendo que MiTema está aquí
+import 'package:tahoe/view/UserView.dart';
+import 'package:tahoe/theme/tema.dart';
+import 'package:tahoe/view/RegistroView.dart';
+import 'package:tahoe/controller/AuthProvider.dart';
+import 'package:tahoe/view/HistoriasFelices.dart';
+import 'package:tahoe/view/NewReporte.dart';
 
-// 🚨 CORRECCIÓN CLAVE: Función main debe ser async para inicializar plugins
 void main() async {
-  // 1. Inicializa los bindings de Flutter.
-  // Esto es OBLIGATORIO para usar plugins nativos (como sqflite) antes de runApp().
   WidgetsFlutterBinding.ensureInitialized();
-
-  // 2. Aquí podrías añadir cualquier otra inicialización asíncrona (ej: Firebase, DB)
-  // await ZonasArqueologicasDatabase().initDatabase(); // Opcional si quieres inicializar la DB aquí.
-
   runApp(const MyApp());
 }
 
@@ -24,37 +22,58 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'NSM',
-      // Mantener initialRoute '/login'
-      initialRoute: '/login',
-      routes: {
-        // La ruta '/' es típicamente el home, pero en tu caso, '/login' es el punto de inicio.
-        '/': (context) => const LoginView(title: 'app Tahoe'),
-        '/inicio': (context) => const VistaInicio(title: 'Tahoe'),
-        '/login': (context) => const LoginView(title: 'app Tahoe'),
-        '/AsesorView': (context) => const AsesorViewEditable(),
-        '/menuprincipal': (context) => const MenuPrincipal(currentIndex: 0),
-        // Si tienes la vista de zonas arqueológicas, añádela aquí:
-        // '/zonas': (context) => const ZonasArqueologicasView(),
-      },
-      onUnknownRoute: (RouteSettings settings) {
-        return MaterialPageRoute(
-          builder: (context) => const ErrorScreen(),
-        );
-      },
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        visualDensity: VisualDensity.adaptivePlatformDensity,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+      ],
+      child: MaterialApp(
+        title: 'NSM',
+        initialRoute: '/',
+        routes: {
+          '/': (context) => const AuthWrapper(),
+          '/login': (context) => const LoginView(title: 'app Tahoe'),
+          '/inicio': (context) => const VistaInicio(title: 'P. perdidas'),
+          '/AsesorView': (context) => const AsesorViewEditable(),
+          '/menuprincipal': (context) => const MenuPrincipal(currentIndex: 0),
+          '/registro': (context) => const RegistroView(),
+          '/reportes': (context) => const NewReporte(),
+          '/PerrosPerdidosView': (context) => const PerrosPerdidosView(),
+          '/historias-felices': (context) => const HistoriasFelices(),
+        },
+        onUnknownRoute: (RouteSettings settings) {
+          return MaterialPageRoute(
+            builder: (context) => const ErrorScreen(),
+          );
+        },
+        theme: ThemeData(
+          primarySwatch: Colors.blue,
+          visualDensity: VisualDensity.adaptivePlatformDensity,
+        ),
+        debugShowCheckedModeBanner: false,
       ),
-      debugShowCheckedModeBanner: false,
     );
   }
 }
 
-// ----------------------------------------------------------------------
-// ErrorScreen (sin cambios, ya que estaba correcto)
-// ----------------------------------------------------------------------
+// Widget que decide a dónde ir según autenticación
+class AuthWrapper extends StatelessWidget {
+  const AuthWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context);
+
+    if (authProvider.isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return authProvider.isAuthenticated
+        ? const MenuPrincipal(currentIndex: 0)
+        : const LoginView(title: 'app Tahoe');
+  }
+}
 
 class ErrorScreen extends StatelessWidget {
   const ErrorScreen({super.key});
@@ -73,7 +92,7 @@ class ErrorScreen extends StatelessWidget {
             const Icon(
               Icons.error_outline,
               size: 64,
-            color: Color.fromARGB(255, 139, 96, 100),
+              color: Color.fromARGB(255, 139, 96, 100),
             ),
             const SizedBox(height: 20),
             const Text(
@@ -90,7 +109,7 @@ class ErrorScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(builder: (context) => const MenuPrincipal(currentIndex: 0)),
+                  MaterialPageRoute(builder: (context) => const AuthWrapper()),
                   (route) => false,
                 );
               },
@@ -101,7 +120,7 @@ class ErrorScreen extends StatelessWidget {
             ),
           ],
         ),
-      )
+      ),
     );
   }
 }

@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+// Asegúrate de que estas rutas sean correctas en tu proyecto
 import 'package:tahoe/theme/tema.dart';
 import 'package:tahoe/view/bottom.dart';
 import 'package:tahoe/view/MenuPrincipal.dart';
 import 'package:tahoe/view/centros.dart';
-import 'package:tahoe/view/favoritos.dart';
 import 'package:tahoe/model/carucelMedia.dart';
-import 'package:tahoe/model/listRios.dart';
+import 'package:tahoe/model/ListHistoriasF.dart';
 
 class VistaInicio extends StatefulWidget {
   const VistaInicio({super.key, required this.title});
@@ -23,56 +23,78 @@ class _VistaInicioState extends State<VistaInicio> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
   bool _isPageViewReady = false;
+  Timer? _timer;
 
-  // Notifier to track when a video starts/stops playing.
+  // Notifier para rastrear cuando un video se reproduce/detiene
   final ValueNotifier<bool> _isVideoPlaying = ValueNotifier<bool>(false);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() {
+          _isPageViewReady = true;
+        });
+        _startAutoPlay();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _pageController.dispose();
+    _isVideoPlaying.dispose();
+    super.dispose();
+  }
 
   void _onVideoPlayChanged(bool playing) {
     _isVideoPlaying.value = playing;
     if (playing) {
-      // Pause the carousel autoplay while a video is playing.
       _timer?.cancel();
       _timer = null;
     } else {
-      // Resume autoplay if it was paused.
       if (_timer == null && _isPageViewReady) {
         _startAutoPlay();
       }
     }
   }
 
-  Timer? _timer;
+  void _startAutoPlay() {
+    if (!_isPageViewReady || !_pageController.hasClients) return;
 
-  @override
-  void initState() {
-    super.initState();
-    // Esperar a que el PageView esté listo antes de iniciar autoplay
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      setState(() {
-        _isPageViewReady = true;
-      });
-      _startAutoPlay();
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 4), (timer) {
+      if (_pageController.hasClients && mounted) {
+        final totalItems = CarouselImage.all().length + CarouselVideo.all().length;
+        if (totalItems > 0) {
+          final nextPage = (_currentPage + 1) % totalItems;
+          _pageController.animateToPage(
+            nextPage,
+            duration: const Duration(milliseconds: 800),
+            curve: Curves.easeInOut,
+          );
+        }
+      }
     });
   }
 
-  void _startAutoPlay() {
-    // Verificar que el PageController esté listo
-    if (!_isPageViewReady || !_pageController.hasClients) {
-      return;
+  void _updateIndex(int nuevoIndex) {
+    if (nuevoIndex == 3) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => MenuPrincipal(currentIndex: _bottomIndex),
+        ),
+      ).then((returnedIndex) {
+        if (returnedIndex != null && returnedIndex is int) {
+          setState(() => _bottomIndex = returnedIndex);
+        }
+      });
+    } else {
+      setState(() => _bottomIndex = nuevoIndex);
     }
-
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 3), (timer) {
-      // Verificar nuevamente antes de cambiar página
-      if (_pageController.hasClients && _isPageViewReady && mounted) {
-        final nextPage = (_currentPage + 1) % (CarouselImage.all().length + CarouselVideo.all().length);
-        _pageController.animateToPage(
-          nextPage,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeIn,
-        );
-      }
-    });
   }
 
   @override
@@ -104,66 +126,6 @@ class _VistaInicioState extends State<VistaInicio> {
         : null;
   }
 
-void _updateIndex(int nuevoIndex) {
-  if (nuevoIndex == 3) {
-    // Navegar al MenuPrincipal como pantalla normal
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => MenuPrincipal(currentIndex: _bottomIndex),
-      ),
-    ).then((returnedIndex) {
-      // Este código se ejecuta cuando regresas del MenuPrincipal
-      if (returnedIndex != null && returnedIndex is int) {
-        setState(() {
-          _bottomIndex = returnedIndex;
-        });
-      }
-    });
-  } else {
-    setState(() {
-      _bottomIndex = nuevoIndex;
-    });
-  }
-}
-// Elimina el método _showLogoutConfirmation de VistaInicio
-// ya que ahora se maneja dentro del MenuPrincipal
-  void _showLogoutConfirmation() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Cerrar Sesión'),
-        content: const Text('¿Estás seguro de que quieres cerrar sesión?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.white,
-              backgroundColor: MiTema.verde,
-            ),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () {
-              // ✅ CORREGIDO: Solo cerrar diálogo y navegar al login
-              Navigator.pop(context); // Cerrar diálogo
-              Navigator.pushNamedAndRemoveUntil(
-                context,
-                '/login',
-                (route) => false,
-              );
-            },
-            style: TextButton.styleFrom(
-              foregroundColor: Colors.white,
-              backgroundColor: Colors.red,
-            ),
-            child: const Text('Cerrar Sesión'),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _paginaActual() {
     switch (_bottomIndex) {
       case 0:
@@ -171,38 +133,52 @@ void _updateIndex(int nuevoIndex) {
       case 1:
         return const Centros();
       case 2:
-        return const Favoritos(playasFavoritas: [],);
+        return const MenuPrincipal(currentIndex: 2);
       default:
         return _buildPaginaInicio();
     }
   }
 
-  // ✅ CORREGIDO: Eliminé los parámetros no utilizados
-  Widget _CarucelMedia() {
-    final List<CarouselImage> images = CarouselImage.all();
-    final List<CarouselVideo> videos = CarouselVideo.all();
+  // --- VISTA DE INICIO (CARRUSEL + LISTA) ---
+  Widget _buildPaginaInicio() {
+    return ListView(
+      physics: const BouncingScrollPhysics(),
+      children: [
+        _CarucelMedia(),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: Text(
+            "Historias Felices",
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Colors.blueGrey,
+            ),
+          ),
+        ),
+        _buildListHistoriasFelices(),
+      ],
+    );
+  }
 
-    final List<dynamic> allMedia = [];
-    allMedia.addAll(images);
-    allMedia.addAll(videos);
+  Widget _CarucelMedia() {
+    final List<dynamic> allMedia = [
+      ...CarouselImage.all(),
+      ...CarouselVideo.all(),
+    ];
 
     return Container(
-      height: 250,
-      margin: const EdgeInsets.all(16),
+      height: 280,
+      padding: const EdgeInsets.symmetric(vertical: 16),
       child: Column(
         children: [
           Expanded(
             child: PageView.builder(
               controller: _pageController,
               itemCount: allMedia.length,
-              onPageChanged: (int page) {
-                setState(() {
-                  _currentPage = page;
-                });
-              },
+              onPageChanged: (int page) => setState(() => _currentPage = page),
               itemBuilder: (context, index) {
                 final media = allMedia[index];
-
                 if (media is CarouselImage) {
                   return _buildImageItem(media);
                 } else if (media is CarouselVideo) {
@@ -210,13 +186,12 @@ void _updateIndex(int nuevoIndex) {
                     video: media,
                     onPlayChanged: _onVideoPlayChanged,
                   );
-                } else {
-                  return Container();
                 }
+                return const SizedBox.shrink();
               },
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           _buildPageIndicators(allMedia.length, _currentPage),
         ],
       ),
@@ -225,39 +200,29 @@ void _updateIndex(int nuevoIndex) {
 
   Widget _buildImageItem(CarouselImage image) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 8),
+      margin: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
           BoxShadow(
-            color: Colors.grey,
-            blurRadius: 6,
-            offset: Offset(0, 3)
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           )
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
+          fit: StackFit.expand,
           children: [
             Image.asset(
               image.imagePath,
               fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  color: Colors.grey[200],
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.error_outline, color: Colors.red, size: 40),
-                      SizedBox(height: 8),
-                      Text('Error cargando imagen'),
-                    ],
-                  ),
-                );
-              },
+              errorBuilder: (context, error, stackTrace) => Container(
+                color: Colors.grey[300],
+                child: const Icon(Icons.broken_image, size: 50),
+              ),
             ),
             if (image.title != null)
               Positioned(
@@ -265,54 +230,20 @@ void _updateIndex(int nuevoIndex) {
                 left: 0,
                 right: 0,
                 child: Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.bottomCenter,
                       end: Alignment.topCenter,
-                      colors: [
-                        Colors.black.withOpacity(0.8),
-                        Colors.transparent
-                      ],
+                      colors: [Colors.black.withOpacity(0.7), Colors.transparent],
                     ),
                   ),
                   child: Text(
                     image.title!,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold
-                    ),
-                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
-            Positioned(
-              top: 8,
-              right: 8,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.blue,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Icon(Icons.photo, size: 12, color: Colors.white),
-                    SizedBox(width: 4),
-                    Text(
-                      'Imagen',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ],
         ),
       ),
@@ -324,114 +255,75 @@ void _updateIndex(int nuevoIndex) {
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(
         count,
-        (index) => Container(
+        (index) => AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
           margin: const EdgeInsets.symmetric(horizontal: 4),
-          width: 8,
+          width: currentPage == index ? 20 : 8,
           height: 8,
           decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: currentPage == index ? MiTema.verde : Colors.grey.withOpacity(0.5),
+            borderRadius: BorderRadius.circular(4),
+            color: currentPage == index ? MiTema.verde : Colors.grey.withOpacity(0.4),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildPaginaInicio() {
-    return Column(
-      children: [
-        // ✅ CORREGIDO: Llamada sin parámetros innecesarios
-        _CarucelMedia(),
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: Colors.grey[200],
-          ),
-          child: const Text(
-            'Te podría gustar ...',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-            textAlign: TextAlign.center,
-          ),
-        ),
-        Expanded(child: _listRios()),
-      ],
-    );
-  }
+  Widget _buildListHistoriasFelices() {
+    final List<Listhistoriasf> listReportes = Listhistoriasf.all();
 
-  Widget _listRios() {
-    final List<ListRios> listRios = ListRios.all();
     return ListView.builder(
-      itemCount: listRios.length,
+      shrinkWrap: true, // Importante dentro de otro ListView
+      physics: const NeverScrollableScrollPhysics(), // El scroll lo maneja el padre
+      itemCount: listReportes.length,
       itemBuilder: (context, index) {
-        final rio = listRios[index];
+        final historia = listReportes[index];
+        final fechaFormateada = "${historia.fecha.day}/${historia.fecha.month}/${historia.fecha.year}";
+
         return Card(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: ListTile(
-            title: Text(
-              rio.nombre,
-              style: const TextStyle(fontWeight: FontWeight.bold)
-            ),
-            subtitle: Column(
+          elevation: 3,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      const TextSpan(
-                        text: 'Ubicación: ',
-                        style: TextStyle(fontWeight: FontWeight.bold, color: Color.fromARGB(255, 26, 123, 46))
-                      ),
-                      TextSpan(text: rio.ubicacion),
-                    ],
-                  ),
+                Row(
+                  children: [
+                    const Icon(Icons.pets, color: Colors.blue),
+                    const SizedBox(width: 8),
+                    Text(historia.nombre, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const Spacer(),
+                    Text(fechaFormateada, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                  ],
                 ),
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      const TextSpan(
-                        text: 'Servicio: ',
-                        style: TextStyle(fontWeight: FontWeight.bold , color: Color.fromARGB(255, 26, 123, 46))
-                      ),
-                      TextSpan(text: rio.servicio),
-                    ],
-                  ),
+                const Divider(),
+                Text(historia.descripcion, style: const TextStyle(fontSize: 14)),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Icon(Icons.location_on, size: 16, color: Colors.red),
+                    Text(historia.ubicacion, style: const TextStyle(fontWeight: FontWeight.w500)),
+                    const Spacer(),
+                    const Text('Historia Feliz 😀', style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
+                  ],
                 ),
               ],
             ),
-            trailing: Text(
-              rio.precio == 0 ? 'Gratis' : '\$${rio.precio}',
-              style: TextStyle(
-                color: rio.precio == 0 ? Colors.blue : Colors.green,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            isThreeLine: true,
           ),
         );
       },
     );
   }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _pageController.dispose();
-    _isVideoPlaying.dispose();
-    super.dispose();
-  }
 }
 
+// --- WIDGET DE VIDEO REUTILIZABLE ---
 class VideoPlayerWidget extends StatefulWidget {
   final CarouselVideo video;
   final Function(bool)? onPlayChanged;
 
-  const VideoPlayerWidget({
-    super.key,
-    required this.video,
-    this.onPlayChanged,
-  });
+  const VideoPlayerWidget({super.key, required this.video, this.onPlayChanged});
 
   @override
   State<VideoPlayerWidget> createState() => _VideoPlayerWidgetState();
@@ -439,7 +331,6 @@ class VideoPlayerWidget extends StatefulWidget {
 
 class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   late VideoPlayerController _controller;
-  bool _isPlaying = false;
   bool _isInitialized = false;
 
   @override
@@ -447,171 +338,53 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
     super.initState();
     _controller = VideoPlayerController.asset(widget.video.videoPath)
       ..initialize().then((_) {
-        if (mounted) {
-          setState(() {
-            _isInitialized = true;
-          });
-          _controller.addListener(_videoListener);
-        }
+        if (mounted) setState(() => _isInitialized = true);
       });
   }
 
-  void _videoListener() {
-    if (_isPlaying && !_controller.value.isPlaying && mounted) {
-      _handlePlayStateChanged(false);
-    }
-  }
-
-  void _handlePlayStateChanged(bool playing) {
-    if (!mounted) return;
-
-    setState(() {
-      _isPlaying = playing;
-    });
-
-    if (widget.onPlayChanged != null) {
-      widget.onPlayChanged!(playing);
-    }
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   void _togglePlay() {
     if (!_isInitialized) return;
-
-    final newPlayState = !_isPlaying;
-
-    if (newPlayState) {
-      _controller.play();
-    } else {
-      _controller.pause();
-    }
-
-    _handlePlayStateChanged(newPlayState);
+    setState(() {
+      if (_controller.value.isPlaying) {
+        _controller.pause();
+        widget.onPlayChanged?.call(false);
+      } else {
+        _controller.play();
+        widget.onPlayChanged?.call(true);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.grey,
-            blurRadius: 6,
-            offset: Offset(0, 3)
-          )
-        ],
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20)),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
+          alignment: Alignment.center,
           children: [
             _isInitialized
-                ? AspectRatio(
-                    aspectRatio: _controller.value.aspectRatio,
-                    child: VideoPlayer(_controller),
-                  )
-                : Container(
-                    color: Colors.grey[200],
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: const [
-                        CircularProgressIndicator(),
-                        SizedBox(height: 8),
-                        Text('Cargando video...'),
-                      ],
-                    ),
-                  ),
-            if (_isInitialized)
-              Positioned.fill(
-                child: Center(
-                  child: IconButton(
-                    onPressed: _togglePlay,
-                    icon: Icon(
-                      _isPlaying ? Icons.pause_circle_filled : Icons.play_circle_filled,
-                      color: Colors.white.withOpacity(0.8),
-                      size: 50,
-                    ),
-                  ),
-                ),
+                ? AspectRatio(aspectRatio: _controller.value.aspectRatio, child: VideoPlayer(_controller))
+                : const CircularProgressIndicator(),
+            IconButton(
+              iconSize: 60,
+              icon: Icon(
+                _controller.value.isPlaying ? Icons.pause_circle : Icons.play_circle,
+                color: Colors.white.withOpacity(0.8),
               ),
-            if (widget.video.title != null)
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [
-                        Colors.black.withOpacity(0.87),
-                        Colors.black.withOpacity(0.0)
-                      ],
-                    ),
-                  ),
-                  child: Text(
-                    widget.video.title!,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-            Positioned(
-              top: 8,
-              right: 8,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.red,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Icon(Icons.videocam, size: 12, color: Colors.white),
-                    SizedBox(width: 4),
-                    Text(
-                      'Video',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              onPressed: _togglePlay,
             ),
           ],
         ),
-      )
+      ),
     );
-  }
-
-  // ✅ CORREGIDO: Método duplicado eliminado
-  // void togglePlay() {
-  //   final newPlayState = !_isPlaying;
-  //
-  //   if (newPlayState) {
-  //     _controller.play();
-  //   } else {
-  //     _controller.pause();
-  //   }
-  //
-  //   _handlePlayStateChanged(newPlayState);
-  // }
-
-  @override
-  void dispose() {
-    _controller.removeListener(_videoListener);
-    _controller.dispose();
-    super.dispose();
   }
 }

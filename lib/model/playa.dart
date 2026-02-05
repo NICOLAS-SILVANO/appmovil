@@ -80,26 +80,15 @@ class Playa {
 final List<Playa> playasEjemplo = [
   Playa(
     id: '1',
-    nombre: 'Playa del Carmen',
-    ubicacion: 'Quintana Roo',
-    descripcion: 'Famosa por su vida nocturna y Quinta Avenida',
+    nombre: 'body',
+    ubicacion: 'barrio gudalupe',
+    descripcion: 'es un perro que bot se ha vuelto loco',
   ),
   Playa(
     id: '2',
-    nombre: 'Cancún',
-    ubicacion: 'Quintana Roo',
-    descripcion: 'Destino turístico internacional',
+    nombre: 'max',
+    ubicacion: 'barrio centro',
+    descripcion: 'es un perro muy amigable',
   ),
-  Playa(
-    id: '3',
-    nombre: 'Huatulco',
-    ubicacion: 'Oaxaca',
-    descripcion: 'Bahías con aguas cristalinas',
-  ),
-  Playa(
-    id: '4',
-    nombre: 'Puerto Escondido',
-    ubicacion: 'Oaxaca',
-    descripcion: 'Paraíso para surfistas',
-  ),
+
 ];

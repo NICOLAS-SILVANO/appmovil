@@ -1,11 +1,10 @@
+import 'package:tahoe/model/ListHistoriasF.dart';
 import 'package:tahoe/theme/tema.dart';
-import 'package:tahoe/view/guias.dart';
-import 'package:tahoe/view/lib/zonas_arqueologicas_view.dart';
-import 'package:tahoe/view/rios.dart';
-import 'package:tahoe/view/playas.dart';
-import 'package:tahoe/view/pueblos_magicos.dart'; // ✅ NOMBRE CORRECTO
-import 'package:tahoe/view/servicios.dart';
+import 'package:tahoe/view/lib/ReporteView.dart';
+import 'package:tahoe/view/HistoriasFelices.dart';
+import 'package:tahoe/view/pueblos_magicos.dart';
 import 'package:flutter/material.dart';
+
 
 
 class Centros extends StatelessWidget {
@@ -16,13 +15,13 @@ class Centros extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Centros'),
+        title: const Text('Catalagos'),
         backgroundColor: MiTema.verde,
 
-        automaticallyImplyLeading: false,
-       // toolbarHeight: kToolbarHeight,
+    //   //  automaticallyImplyLeading: false,
+    //    // toolbarHeight: kToolbarHeight,
 
-      ),
+     ),
 
       body: Padding(
         padding: const EdgeInsets.all(10.0),
@@ -33,45 +32,31 @@ class Centros extends StatelessWidget {
           children: [
             _tarjetaCategoria(
               context,
-              'Zonas Arqueológicas',
-              Icons.architecture,
+              'Reportes',
+              Icons.favorite,
               Colors.orange,
-              const ZonasArqueologicasView(), // ✅ CLASE EXISTENTE
+              const PerrosPerdidosView(), // ✅ CLASE EXISTENTE
             ),
             _tarjetaCategoria(
               context,
-              'Ríos',
-              Icons.water,
+              'Historias felices',
+              Icons.report,
               Colors.blue,
-              const Rios(), // ✅ CLASE EXISTENTE
+              const HistoriasFelices(), // ✅ CLASE EXISTENTE
             ),
-            _tarjetaCategoria(
+ /*            _tarjetaCategoria(
               context,
-              'Playas',
-              Icons.beach_access,
+              'Usuarios Extras',
+              Icons.people_alt,
               Colors.teal,
               const Playas(), // ✅ CLASE EXISTENTE
-            ),
+            ), */
             _tarjetaCategoria(
               context,
-              'Pueblos Mágicos',
+              'Asociados ',
               Icons.account_balance,
               Colors.purple,
               const PueblosMagicos(), // ✅ NOMBRE CORREGIDO
-            ),
-            _tarjetaCategoria(
-              context,
-              'Guías',
-              Icons.tour,
-              Colors.green,
-              const Guias(), // ✅ CLASE EXISTENTE
-            ),
-            _tarjetaCategoria(
-              context,
-              'Servicios',
-              Icons.miscellaneous_services,
-              Colors.red,
-              const Servicios(), // ✅ CLASE EXISTENTE
             ),
           ],
         ),

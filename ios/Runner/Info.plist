@@ -45,15 +45,32 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+
+	<!-- Permisos para la aplicación -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Esta app necesita acceso a tu ubicación para mostrar información relevante</string>
+
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Esta app necesita acceso a tu ubicación en segundo plano</string>
+
 	<key>NSFaceIDUsageDescription</key>
-<string>Necesitamos acceder a Face ID para autenticarte de forma segura</string>
-<key>NSLocationWhenInUseUsageDescription</key>
-<string>Esta app necesita acceso a tu ubicación para mostrar información relevante</string>
+	<string>Necesitamos acceder a Face ID para autenticarte de forma segura</string>
 
-<key>NSLocationAlwaysUsageDescription</key>
-<string>Esta app necesita acceso a tu ubicación en segundo plano</string>
+	<!-- Permisos para image_picker -->
+	<key>NSCameraUsageDescription</key>
+	<string>Necesitamos acceso a la cámara para tomar fotos/videos de mascotas perdidas</string>
 
-<key>NSFaceIDUsageDescription</key>
-<string>Necesitamos acceder a Face ID para autenticarte de forma segura</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Necesitamos acceso a la galería para seleccionar fotos/videos de mascotas</string>
+
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Necesitamos acceso al micrófono para grabar videos con audio</string>
+
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Necesitamos guardar fotos/videos en la galería</string>
+
+	<!-- Para evitar el warning de ITMS-90683 -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>

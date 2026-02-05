@@ -11,10 +11,22 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # DEPENDENCIAS PRINCIPALES
-  cupertino_icons: ^1.0.8
-  url_launcher: ^6.1.11
+  # INTERNACIONALIZACIÓN
+  intl: ^0.19.0
+
+  # MEDIOS
+  image_picker: ^1.0.4
   video_player: ^2.8.2
+  chewie: ^1.4.0  # Versión compatible
+
+  # UI Y NAVEGACIÓN
+  cupertino_icons: ^1.0.8
+  provider: ^6.1.1
+  cached_network_image: ^3.3.0
+
+  # UTILIDADES
+  url_launcher: ^6.1.11
+  file_picker: ^9.0.0
 
   # SEGURIDAD Y ALMACENAMIENTO
   flutter_secure_storage: ^9.0.2
@@ -22,8 +34,6 @@ dependencies:
   shared_preferences: ^2.2.2
   crypto: ^3.0.3
   jwt_decode: ^0.3.1
-  chewie: ^1.4.2
-  file_picker: ^9.0.0
 
   # UBICACIÓN Y PERMISOS
   geolocator: ^11.0.1
@@ -31,22 +41,18 @@ dependencies:
   local_auth: ^2.1.7
 
   # CÁMARA Y MULTIMEDIA
-  camera: ^0.11.3
+  camera: ^0.11.3  # Mantener esta versión estable
   path_provider: ^2.1.1
-  image_picker: ^1.1.1  # ✅ Versión actualizada
 
   # BASE DE DATOS
   sqflite: ^2.3.0
   path: ^1.9.0
 
-  # UI Y UTILIDADES
-  provider: ^6.1.1
-  cached_network_image: ^3.3.0
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+  http: ^1.1.0
 
 flutter:
   uses-material-design: true

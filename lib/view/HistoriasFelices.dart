@@ -1,36 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:tahoe/theme/tema.dart';
-import 'package:tahoe/model/listRios.dart';
+import 'package:tahoe/model/ListHistoriasF.dart';
 
-class Rios extends StatelessWidget {
-  const Rios({super.key});
+class HistoriasFelices extends StatelessWidget {
+  const HistoriasFelices({super.key});
+
+  // Función para formatear DateTime a String en formato yyyy-MM-dd
+  String _formatearFecha(DateTime fecha) {
+    return '${fecha.year}-${fecha.month.toString().padLeft(2, '0')}-${fecha.day.toString().padLeft(2, '0')}';
+  }
 
   @override
   Widget build(BuildContext context) {
-    final List<ListRios> listaRios = ListRios.all();
-
+    final List<Listhistoriasf> listaRep = Listhistoriasf.all();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ríos'),
+        title: const Text('Historias Felices'),
         backgroundColor: MiTema.verde,
       ),
-      body: listaRios.isEmpty
+      body: listaRep.isEmpty
           ? const Center(
               child: Text(
-                'No hay ríos disponibles',
+                'No hay reportes disponibles',
                 style: TextStyle(fontSize: 18),
               ),
             )
           : ListView.separated(
-              itemCount: listaRios.length,
-              separatorBuilder: (context, index) => const Divider(height: 1),
+              itemCount: listaRep.length,
+              separatorBuilder: (context, index) => const Divider(height: 5),
               itemBuilder: (context, index) {
-                final rio = listaRios[index];
-                return ListTile(
+                final dog = listaRep[index];
+                return Card(
+                  elevation: 4,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: MiTema.verde,
+                    backgroundColor: MiTema.cafeOscuro,
                     child: Text(
-                      rio.nombre[0].toUpperCase(),
+                      dog.nombre[0].toUpperCase(),
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
@@ -38,7 +47,7 @@ class Rios extends StatelessWidget {
                     ),
                   ),
                   title: Text(
-                    rio.nombre,
+                    dog.nombre,
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                     ),
@@ -46,34 +55,30 @@ class Rios extends StatelessWidget {
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Ubicación: ${rio.ubicacion}'),
-                      Text('Precio: \$${rio.precio}'),
-                      const SizedBox(height: 4),
-                      Text(
-                        rio.servicio,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
+                      Text('Ubicación: ${dog.ubicacion}'),
+                      Text('Fecha: ${_formatearFecha(dog.fecha)}'),
+                      Text('descripcion: ${dog.descripcion}' , style: TextStyle(color: MiTema.verde)), // Fecha formateada
+                      const SizedBox(height: 40),
+
                     ],
                   ),
                   trailing: Icon(
                     Icons.arrow_forward_ios,
+
                     size: 16,
                     color: Colors.grey.shade600,
                   ),
                   onTap: () {
-                    _mostrarModalRios(context, rio);
+                    _mostrarModaldogs(context, dog);
                   },
+                ),
                 );
               },
             ),
     );
   }
 
-  void _mostrarModalRios(BuildContext context, ListRios rio) {
+  void _mostrarModaldogs(BuildContext context, Listhistoriasf dog) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -106,7 +111,7 @@ class Rios extends StatelessWidget {
                       backgroundColor: Colors.white,
                       radius: 30,
                       child: Text(
-                        rio.nombre[0].toUpperCase(),
+                        dog.nombre[0].toUpperCase(),
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -120,7 +125,7 @@ class Rios extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            rio.nombre,
+                            dog.nombre,
                             style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
@@ -128,10 +133,17 @@ class Rios extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            'Destino Turístico',
+                            'Mascota Reportada',
                             style: TextStyle(
                               fontSize: 14,
                               color: Colors.white.withOpacity(0.9),
+                            ),
+                          ),
+                          Text(
+                            'Repcuperado el: ${_formatearFecha(dog.fecha)}', // Fecha formateada
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.white.withOpacity(0.8),
                             ),
                           ),
                         ],
@@ -151,30 +163,30 @@ class Rios extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Información del río
+                      // Información de la mascota
                       _buildSeccion(
-                        titulo: 'Información del Río',
+                        titulo: 'Información de la Mascota',
                         children: [
                           _buildItemContacto(
                             icon: Icons.location_on,
-                            texto: 'Ubicación: ${rio.ubicacion}',
+                            texto: 'Ubicación: ${dog.ubicacion}',
                             onTap: null,
                             color: Colors.red,
                           ),
                           _buildItemContacto(
-                            icon: Icons.attach_money,
-                            texto: 'Precio: \$${rio.precio} por tour',
+                            icon: Icons.calendar_today,
+                            texto: 'Fecha de reporte: ${_formatearFecha(dog.fecha)}', // Fecha formateada
                             onTap: null,
-                            color: Colors.orange,
+                            color: Colors.blue,
                           ),
                         ],
                       ),
 
                       const SizedBox(height: 20),
 
-                      // Servicios
+                      // Descripción
                       _buildSeccion(
-                        titulo: 'Servicios Ofrecidos',
+                        titulo: 'Descripción',
                         children: [
                           Container(
                             width: double.infinity,
@@ -185,7 +197,7 @@ class Rios extends StatelessWidget {
                               border: Border.all(color: Colors.grey.shade200),
                             ),
                             child: Text(
-                              rio.servicio,
+                              dog.descripcion,
                               style: const TextStyle(
                                 fontSize: 14,
                                 height: 1.4,
@@ -193,6 +205,39 @@ class Rios extends StatelessWidget {
                               ),
                               textAlign: TextAlign.justify,
                             ),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      // Información adicional de fecha
+                      _buildSeccion(
+                        titulo: 'Detalles del Reporte',
+                        children: [
+                          _buildItemContacto(
+                            icon: Icons.date_range,
+                            texto: 'Año: ${dog.fecha.year}',
+                            onTap: null,
+                            color: Colors.purple,
+                          ),
+                          _buildItemContacto(
+                            icon: Icons.calendar_view_month,
+                            texto: 'Mes: ${dog.fecha.month}',
+                            onTap: null,
+                            color: Colors.orange,
+                          ),
+                          _buildItemContacto(
+                            icon: Icons.today,
+                            texto: 'Día: ${dog.fecha.day}',
+                            onTap: null,
+                            color: Colors.green,
+                          ),
+                          _buildItemContacto(
+                            icon: Icons.timeline,
+                            texto: 'Día de la semana: ${_obtenerDiaSemana(dog.fecha.weekday)}',
+                            onTap: null,
+                            color: Colors.teal,
                           ),
                         ],
                       ),
@@ -211,7 +256,7 @@ class Rios extends StatelessWidget {
                                 foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                               ),
-                              onPressed: () => _verUbicacion(rio.ubicacion),
+                              onPressed: () => _verUbicacion(dog.ubicacion),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -224,7 +269,7 @@ class Rios extends StatelessWidget {
                                 foregroundColor: Colors.white,
                                 padding: const EdgeInsets.symmetric(vertical: 12),
                               ),
-                              onPressed: () => _mostrarMasInfo(rio),
+                              onPressed: () => _mostrarMasInfo(dog),
                             ),
                           ),
                         ],
@@ -288,15 +333,25 @@ class Rios extends StatelessWidget {
     );
   }
 
-  // Función para ver ubicación (placeholder)
+  // Función auxiliar para obtener el nombre del día de la semana
+  String _obtenerDiaSemana(int numeroDia) {
+    switch (numeroDia) {
+      case 1: return 'Lunes';
+      case 2: return 'Martes';
+      case 3: return 'Miércoles';
+      case 4: return 'Jueves';
+      case 5: return 'Viernes';
+      case 6: return 'Sábado';
+      case 7: return 'Domingo';
+      default: return 'Desconocido';
+    }
+  }
+
   void _verUbicacion(String ubicacion) {
-    // Aquí puedes implementar la funcionalidad para mostrar en mapa
     print('Mostrar ubicación: $ubicacion');
   }
 
-  // Función para mostrar más información (placeholder)
-  void _mostrarMasInfo(ListRios rio) {
-    // Aquí puedes implementar la funcionalidad para mostrar más detalles
-    print('Más información sobre: ${rio.nombre}');
+  void _mostrarMasInfo(Listhistoriasf dog) {
+    print('Más información sobre: ${dog.nombre} - Fecha: ${_formatearFecha(dog.fecha)}');
   }
 }
